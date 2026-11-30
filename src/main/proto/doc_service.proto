@@ -11,6 +11,7 @@ import "common/attachment_folders.proto";
 import "common/pagination.proto";
 import "common/export.proto";
 import "common/agent_via.proto";
+import "common/image_variant.proto";
 
 // Doc Service: Confluence-style spaces + page hierarchy. gRPC-only, internal (called behind the
 // Gateway, which forwards the acting user's internal id as `requested_by`). Space access is resolved
@@ -487,6 +488,7 @@ message GetAttachmentDownloadUrlRequest {
   reserved "requested_by";
   string page_id = 2;
   string file_id = 3;
+  org.sophie.common.ImageVariant variant = 4; // optional: a WebP preview of an image (falls back to the original)
 }
 
 message GetAttachmentDownloadUrlResponse {
@@ -1323,6 +1325,7 @@ message PublicPageAttachment {
 message GetPublicPageAttachmentUrlRequest {
   string token = 1;
   string attachment_id = 2;
+  org.sophie.common.ImageVariant variant = 3; // optional: a WebP preview of an image (falls back to the original)
 }
 
 message ImportPageRequest {

@@ -11,6 +11,7 @@ import "common/attachment_folders.proto";
 import "common/agent_via.proto";
 import "common/pagination.proto";
 import "common/export.proto";
+import "common/image_variant.proto";
 
 // Task Service: projects, an org-wide task-type catalog, and per-project workflow (statuses +
 // transitions). gRPC-only, internal (called behind the Gateway, which forwards the acting user's
@@ -1465,6 +1466,7 @@ message RemoveTaskAttachmentRequest {
 message GetTaskAttachmentDownloadUrlRequest {
   string task_id = 1;
   string file_id = 2;
+  org.sophie.common.ImageVariant variant = 3; // optional: a WebP preview of an image (falls back to the original)
 }
 
 message GetTaskAttachmentDownloadUrlResponse {

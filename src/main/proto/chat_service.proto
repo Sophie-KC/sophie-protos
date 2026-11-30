@@ -9,6 +9,7 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 import "common/pagination.proto";
 import "common/export.proto";
+import "common/image_variant.proto";
 
 service ChatService {
   // Org export (claude/account-deletion-export-design.md §10), SERVICE tier, called by file-service only:
@@ -585,6 +586,7 @@ message GetAttachmentDownloadUrlRequest {
   string file_id = 2;
   reserved 3; // was: requested_by (phase-2 identity field, deleted)
   reserved "requested_by";
+  org.sophie.common.ImageVariant variant = 4; // optional: a WebP preview of an image (falls back to the original)
 }
 
 message GetAttachmentDownloadUrlResponse {

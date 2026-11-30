@@ -7,6 +7,7 @@ option java_package = "org.sophie.fileservice.grpc";
 
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
+import "common/image_variant.proto";
 
 // File Service: presigned upload/download flow over MinIO. gRPC-only, internal service-to-service —
 // there is NO caller-identity/permission check here (no x-user-id interceptor like other services):
@@ -132,6 +133,12 @@ message File {
   google.protobuf.Timestamp created_at = 11;
   optional google.protobuf.Timestamp confirmed_at = 12;
   optional google.protobuf.Timestamp deleted_at = 13;
+  // Images only, 0 otherwise or until previews are made: the original's size in pixels, upright (EXIF
+  // orientation applied), so a client can reserve the space before the image loads.
+  int32 image_width = 14;
+  int32 image_height = 15;
+  // Images only: PENDING | READY | SKIPPED | FAILED; empty for anything else.
+  string preview_status = 16;
 }
 
 message RequestUploadRequest {
@@ -176,11 +183,16 @@ message GetDownloadUrlRequest {
   // dedup keeps the FIRST uploader's name, so a caller with its own name for the file (Drive) passes it
   // here. Ignored when inline=true.
   string download_file_name = 3;
+  // Optional. A WebP preview instead of the original (common/image_variant.proto); falls back to the original.
+  // A preview is always served inline as image/webp, whatever `inline` says (a WebP is safe to render).
+  org.sophie.common.ImageVariant variant = 4;
 }
 
 message GetFilesForDownloadRequest {
   repeated string file_ids = 1;     // duplicates are fine; each file comes back once
   bool with_download_url = 2;       // false = metadata only
+  // Optional. A WebP preview instead of the original (common/image_variant.proto); falls back to the original.
+  org.sophie.common.ImageVariant variant = 3;
 }
 
 message FileForDownload {
@@ -199,6 +211,7 @@ message GetDownloadUrlForServiceRequest {
   // StreamFileContentRequest.expected_org_id).
   string expected_org_id = 2;
   string download_file_name = 3;      // optional, as on GetDownloadUrlRequest
+  org.sophie.common.ImageVariant variant = 4;  // optional, as on GetDownloadUrlRequest
 }
 
 message GetOrgStorageUsageRequest {
@@ -212,6 +225,8 @@ message GetOrgStorageUsageResponse {
 message GetDownloadUrlResponse {
   string download_url = 1;
   int32 expires_in_seconds = 2;
+  // What the URL really points at: the asked-for preview, or ORIGINAL when that preview doesn't exist.
+  org.sophie.common.ImageVariant served_variant = 3;
 }
 
 message StreamFileContentRequest {

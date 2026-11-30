@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package org.sophie.common;
+
+option java_multiple_files = true;
+option java_package = "org.sophie.common.grpc";
+
+// Which copy of an uploaded image a download URL points at (claude/image-previews-design.md). File Service makes
+// WebP previews of images after upload; the original is never changed. Asking for a preview that doesn't exist
+// (not an image, too small to need one, not made yet, failed) gets the ORIGINAL, never an error, so a caller can
+// always ask for the preview it wants to show.
+enum ImageVariant {
+  IMAGE_VARIANT_ORIGINAL = 0;  // the uploaded file as it is: downloads, "open original", anything not an image
+  IMAGE_VARIANT_THUMB = 1;     // WebP, 480 px on the longest side: tiles, grids, small previews
+  IMAGE_VARIANT_DISPLAY = 2;   // WebP, 1600 px on the longest side: chat bubbles, images in docs, the viewer
+}

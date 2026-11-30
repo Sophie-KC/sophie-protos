@@ -8,6 +8,7 @@ option java_package = "org.sophie.driveservice.grpc";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 import "common/export.proto";
+import "common/image_variant.proto";
 
 // Drive Service (claude/drive-design.md): a Google-Drive-style file tree — each member's private My Drive
 // plus org/team Shared drives — with folders, trash, sharing and share links. Owns metadata only: every
@@ -288,7 +289,11 @@ message ItemIdsRequest {
 
 message EmptyTrashRequest { string org_id = 1; string drive_id = 2; }
 
-message GetDownloadUrlRequest { string org_id = 1; string item_id = 2; }
+message GetDownloadUrlRequest {
+  string org_id = 1;
+  string item_id = 2;
+  org.sophie.common.ImageVariant variant = 3; // optional: a WebP preview of an image (falls back to the original)
+}
 
 message SetStarredRequest {
   string org_id = 1;
@@ -414,4 +419,5 @@ message ListPublicItemsResponse {
 message GetPublicLinkDownloadUrlRequest {
   string token = 1;
   string item_id = 2;                 // empty = the link root (must be a FILE)
+  org.sophie.common.ImageVariant variant = 3; // optional: a WebP preview of an image (falls back to the original)
 }
