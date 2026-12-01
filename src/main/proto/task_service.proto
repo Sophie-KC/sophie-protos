@@ -338,6 +338,9 @@ service TaskService {
   rpc ImportTasks(ImportTasksRequest) returns (ImportBatchResponse);
   rpc ImportTaskBlocks(ImportTaskBlocksRequest) returns (ImportBatchResponse);
   rpc ImportTaskComments(ImportTaskCommentsRequest) returns (ImportBatchResponse);
+  // Time already spent, as worklogs with source IMPORT. Same rules as LogWork for the numbers; the
+  // person must be an org member. No timers, no notifications.
+  rpc ImportWorklogs(ImportWorklogsRequest) returns (ImportBatchResponse);
   // Raises next_task_number above every imported number. Safe to call more than once.
   rpc FinishProjectImport(FinishProjectImportRequest) returns (Project);
 }
@@ -2380,6 +2383,15 @@ message ImportProjectRequest {
   // is still running can never take a number an imported task needs. At least 1.
   int32 next_task_number = 10;
   google.protobuf.Timestamp created_at = 11; // absent = now
+  // Components (e.g. ClickUp Lists, Kaiten lanes, a spreadsheet's "Group" column). On a re-run into an
+  // existing project, components not yet present (by id) are added, like statuses and labels.
+  repeated ImportComponent components = 12;
+}
+
+message ImportComponent {
+  string id = 1;
+  string name = 2;                     // at most 100 characters, unique within the project
+  string description = 3;              // optional
 }
 
 message ImportStatus {
@@ -2483,6 +2495,8 @@ message ImportTask {
   google.protobuf.Timestamp created_at = 19; // absent = now
   google.protobuf.Timestamp updated_at = 20; // absent = created_at
   optional google.protobuf.Timestamp archived_at = 21;
+  optional string component_id = 22;   // a component of this project (ImportProject.components)
+  optional int32 original_estimate_minutes = 23; // 1..(same cap as SetTaskEstimate)
 }
 
 // "blocks" links only (the one typed link Tasks has). Same rule as BlockTask: both tasks in one project
@@ -2513,6 +2527,23 @@ message ImportTaskComment {
   string content = 5;                  // TipTap JSON
   google.protobuf.Timestamp created_at = 6;
   optional google.protobuf.Timestamp edited_at = 7;
+}
+
+// Up to 500 worklogs, all on tasks of project_id. Ids are chosen by the caller (insert-if-absent).
+message ImportWorklogsRequest {
+  string org_id = 1;
+  string project_id = 2;
+  string imported_by = 3;              // recorded as created_by
+  repeated ImportWorklog worklogs = 4;
+}
+
+message ImportWorklog {
+  string id = 1;
+  string task_id = 2;
+  string user_id = 3;                  // whose time it is — must be an org member
+  google.protobuf.Timestamp started_at = 4;
+  int32 duration_minutes = 5;          // 1..1440; split longer entries before sending
+  string description = 6;              // optional
 }
 
 message FinishProjectImportRequest {

@@ -47,7 +47,10 @@ message CreateImportJobRequest {
   string base_url = 3;             // https://<site>.atlassian.net; empty for SLACK (the token names its workspace)
   string email = 4;                // the Atlassian account the API token belongs to; empty for SLACK
   string api_token = 5;            // never returned, never logged; for SLACK the app's User OAuth Token (xoxp-…)
-  repeated string products = 6;    // JIRA and/or CONFLUENCE, or SLACK alone
+  repeated string products = 6;    // JIRA and/or CONFLUENCE, or SLACK alone, or one task source (CSV, TRELLO, …)
+  // File sources (CSV / Excel / Trello JSON export): a confirmed File Service file of this org that the
+  // importer uploaded. Empty for API sources.
+  string source_file_id = 7;
 }
 
 message GetImportJobRequest {
@@ -198,6 +201,11 @@ message ProjectChoice {
   string access = 7;               // WORKSPACE (every member) | MAPPED_MEMBERS
   int32 issue_count = 8;
   string key_problem = 9;          // empty | INVALID | TAKEN — the admin must pick another sophie_key
+  // Source-neutral names for jira_id / jira_key, filled for every source (Jira jobs fill both pairs).
+  // A Trello board id, a Bitrix24 group id, a spreadsheet's split value…
+  string external_id = 10;
+  string external_key = 11;
+  string container_path = 12;      // where it sits in the source, e.g. "Marketing / Q4 board"; may be empty
 }
 
 // A Confluence space and what becomes of it. Personal and archived spaces start unselected (§23 C3).
@@ -250,6 +258,9 @@ message ImportOptions {
   bool blog_posts = 5;             // default false — under a "Blog" page in their space (§23 C3)
   bool inline_comments = 6;        // default true — as page comments quoting the highlighted text (C4)
   bool resolved_comments = 7;      // default false — resolved inline comments too
+  // Per-source switches for task sources, by name (e.g. "comments", "worklogs", "archived"). Unknown
+  // names are ignored; a missing name takes the source's default.
+  map<string, bool> flags = 8;
 }
 
 // Only the rows listed change, matched by their key (jira_id / confluence_id / account_id /
