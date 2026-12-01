@@ -2390,7 +2390,7 @@ message ImportProjectRequest {
 
 message ImportComponent {
   string id = 1;
-  string name = 2;                     // at most 100 characters, unique within the project
+  string name = 2;                     // at most 120 characters, unique within the project (ignoring case)
   string description = 3;              // optional
 }
 
